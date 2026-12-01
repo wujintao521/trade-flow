@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.trade.dao.inventory.InvFlowMapper">
+
+    <insert id="insertInitialization">
+        INSERT INTO inv_flow (
+        id,
+        stock_id,
+        operation_type,
+        business_no,
+        stock_delta,
+        locked_delta,
+        stock_before,
+        stock_after,
+        locked_before,
+        locked_after,
+        stock_version,
+        operator_type,
+        operator_id
+        )
+        VALUES (
+        #{id},
+        #{stockId},
+        'INITIALIZE',
+        #{businessNo},
+        #{stockQuantity},
+        0,
+        0,
+        #{stockQuantity},
+        0,
+        0,
+        1,
+        'USER',
+        #{operatorId}
+        )
+    </insert>
+
+</mapper>

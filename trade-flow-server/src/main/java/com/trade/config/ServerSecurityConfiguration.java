@@ -44,7 +44,8 @@ public class ServerSecurityConfiguration {
             authorize.requestMatchers(HttpMethod.POST, "/api/products/skus/batch-query").authenticated();
 
             authorize.requestMatchers(HttpMethod.POST, "/api/orders/preview").authenticated();
-
+            authorize.requestMatchers(HttpMethod.POST, "/api/inventory/stocks").hasRole("ADMIN");
+            authorize.requestMatchers(HttpMethod.GET, "/api/inventory/saleable").authenticated();
             authorize.anyRequest().denyAll();
         });
 

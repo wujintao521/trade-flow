@@ -48,6 +48,38 @@
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-actuator</artifactId>
         </dependency>
+        <!-- 本服务直接使用的请求、响应和业务模型。 -->
+        <dependency>
+            <groupId>com.trade</groupId>
+            <artifactId>trade-flow-entity</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+
+        <!-- 本服务直接使用的数据访问组件。 -->
+        <dependency>
+            <groupId>com.trade</groupId>
+            <artifactId>trade-flow-common-dao</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+
+        <!-- 本服务查询方法使用的事务注解。 -->
+        <dependency>
+            <groupId>org.springframework</groupId>
+            <artifactId>spring-tx</artifactId>
+        </dependency>
+
+        <!-- 随订单归一化测试一起移动到本服务。 -->
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <scope>test</scope>
+        </dependency>
+
+        <dependency>
+            <groupId>com.trade</groupId>
+            <artifactId>trade-flow-utils</artifactId>
+            <version>${project.version}</version>
+        </dependency>
     </dependencies>
 
     <build>

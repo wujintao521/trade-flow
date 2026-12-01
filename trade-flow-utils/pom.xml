@@ -10,4 +10,10 @@
         <relativePath>../trade-flow-parent/pom.xml</relativePath>
     </parent>
     <artifactId>trade-flow-utils</artifactId>
+    <dependencies>
+        <dependency>
+            <groupId>cn.hutool</groupId>
+            <artifactId>hutool-core</artifactId>
+        </dependency>
+    </dependencies>
 </project>

@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.trade.dao.inventory.InvProductStockMapper">
+
+    <insert id="insertInitialStock">
+        INSERT INTO inv_product_stock (
+        id,
+        location_id,
+        sku_id,
+        stock_quantity,
+        locked_quantity,
+        version,
+        created_by,
+        updated_by
+        )
+        VALUES (
+        #{id},
+        #{locationId},
+        #{skuId},
+        #{stockQuantity},
+        0,
+        1,
+        #{operatorId},
+        #{operatorId}
+        )
+    </insert>
+
+    <select id="selectIdForShare" resultType="java.lang.Long">
+        SELECT id
+        FROM inv_product_stock
+        WHERE location_id = #{locationId}
+        AND sku_id = #{skuId}
+        FOR SHARE
+    </select>
+
+    <select id="selectSaleableQuantity" resultType="java.lang.Long">
+        SELECT COALESCE(SUM(s.stock_quantity - s.locked_quantity), 0)
+        FROM inv_product_stock s
+        INNER JOIN mdt_warehouse_location l
+        ON l.id = s.location_id
+        INNER JOIN mdt_warehouse w
+        ON w.id = l.warehouse_id
+        INNER JOIN mdt_warehouse_supply supply
+        ON supply.warehouse_id = w.id
+        WHERE supply.store_id = #{storeId}
+        AND supply.status = 1
+        AND w.warehouse_type = 'WAREHOUSE'
+        AND w.status = 1
+        AND l.status = 1
+        AND l.location_type = 'GOOD'
+        AND s.sku_id = #{skuId}
+        HAVING COALESCE(
+        SUM(
+        CASE
+        WHEN s.stock_quantity &lt; 0
+        OR s.locked_quantity &lt; 0
+        OR s.locked_quantity &gt; s.stock_quantity
+        THEN 1
+        ELSE 0
+        END
+        ),
+        0
+        ) = 0
+    </select>
+
+</mapper>

@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.trade.dao.warehouse.MdtWarehouseLocationMapper">
+
+    <resultMap id="locationStateMap" type="com.trade.model.warehouse.WarehouseLocationState">
+        <constructor>
+            <arg column="location_id" javaType="java.lang.Long"/>
+            <arg column="warehouse_id" javaType="java.lang.Long"/>
+            <arg column="location_code" javaType="java.lang.String"/>
+            <arg column="location_type" javaType="com.trade.enums.warehouse.WarehouseLocationType"/>
+            <arg column="location_status" javaType="java.lang.Integer"/>
+            <arg column="warehouse_type" javaType="com.trade.enums.warehouse.WarehouseType"/>
+            <arg column="warehouse_status" javaType="java.lang.Integer"/>
+        </constructor>
+    </resultMap>
+
+    <select id="selectForShareById" resultMap="locationStateMap">
+        SELECT l.id AS location_id,
+        l.warehouse_id,
+        l.location_code,
+        l.location_type,
+        l.status AS location_status,
+        w.warehouse_type,
+        w.status AS warehouse_status
+        FROM mdt_warehouse_location l
+        INNER JOIN mdt_warehouse w ON w.id = l.warehouse_id
+        WHERE l.id = #{locationId}
+        FOR SHARE
+    </select>
+
+</mapper>

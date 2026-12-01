@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.trade.dao.product.MdtProductMapper">
+
+    <resultMap id="productSkuSnapshotMap" type="com.trade.model.product.ProductSkuSnapshot">
+        <constructor>
+            <arg column="store_id" javaType="java.lang.Long"/>
+            <arg column="sku_id" javaType="java.lang.Long"/>
+            <arg column="spu_id" javaType="java.lang.Long"/>
+            <arg column="product_code" javaType="java.lang.String"/>
+            <arg column="product_name" javaType="java.lang.String"/>
+            <arg column="sku_code" javaType="java.lang.String"/>
+            <arg column="sku_name" javaType="java.lang.String"/>
+            <arg column="sale_price" javaType="java.math.BigDecimal"/>
+            <arg column="currency" javaType="java.lang.String"/>
+            <arg column="price_version" javaType="java.lang.Long"/>
+            <arg column="sale_status" javaType="com.trade.enums.product.SkuSaleStatus"/>
+        </constructor>
+    </resultMap>
+
+    <select id="selectAvailableStoreId" resultType="java.lang.Long">
+        SELECT id
+        FROM mdt_warehouse
+        WHERE id = #{storeId}
+        AND warehouse_type = 'STORE'
+        AND status = 1
+    </select>
+
+    <sql id="onSaleSkuQuery">
+        SELECT store.id AS store_id,
+        sku.id AS sku_id,
+        spu.id AS spu_id,
+        sku.product_code AS product_code,
+        spu.mdt_product_name AS product_name,
+        sku.mdt_product_code AS sku_code,
+        sku.mdt_product_name AS sku_name,
+        price.sale_price,
+        price.currency,
+        price.version AS price_version,
+        sale.sale_status
+        FROM mdt_warehouse store
+        INNER JOIN product_sale_status sale
+        ON sale.store_id = store.id
+        INNER JOIN mdt_product sku
+        ON sku.id = sale.sku_id
+        INNER JOIN mdt_product spu
+        ON spu.id = sku.parent_id
+        INNER JOIN product_price price
+        ON price.store_id = store.id
+        AND price.sku_id = sku.id
+        WHERE store.id = #{storeId}
+        AND store.warehouse_type = 'STORE'
+        AND store.status = 1
+        AND sku.status = 1
+        AND spu.parent_id IS NULL
+        AND spu.status = 1
+        AND spu.product_code = spu.mdt_product_code
+        AND sku.product_code = spu.mdt_product_code
+        AND sku.unit_name = spu.unit_name
+        AND sale.sale_status = 'ON_SALE'
+        AND price.currency = 'CNY'
+    </sql>
+
+    <select id="selectOnSaleById" resultMap="productSkuSnapshotMap">
+        <include refid="onSaleSkuQuery"/>
+        AND sku.id = #{skuId}
+    </select>
+
+    <select id="selectOnSaleByIds" resultMap="productSkuSnapshotMap">
+        <include refid="onSaleSkuQuery"/>
+
+        <choose>
+            <when test="skuIds != null and !skuIds.isEmpty()">
+                AND sku.id IN
+                <foreach collection="skuIds" item="skuId" open="(" separator="," close=")">
+                    #{skuId}
+                </foreach>
+            </when>
+
+            <otherwise>
+                AND 1 = 0
+            </otherwise>
+        </choose>
+
+        ORDER BY sku.id ASC
+    </select>
+
+    <select id="selectStockableSkuIdForShare" resultType="java.lang.Long">
+        SELECT sku.id
+        FROM mdt_product sku
+        INNER JOIN mdt_product spu ON spu.id = sku.parent_id
+        WHERE sku.id = #{skuId}
+        AND sku.status = 1
+        AND spu.parent_id IS NULL
+        AND spu.status = 1
+        AND spu.product_code = spu.mdt_product_code
+        AND sku.product_code = spu.mdt_product_code
+        AND sku.unit_name = spu.unit_name
+        FOR SHARE
+    </select>
+
+</mapper>

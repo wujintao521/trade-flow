@@ -9,5 +9,5 @@ import java.math.BigDecimal;
 /**
  * 商品详情接口响应。
  */
-public record SkuDetailResponse(Long skuId, String skuCode, String skuName, BigDecimal salePrice, SkuSaleStatus saleStatus) {
+public record SkuDetailResponse(Long storeId, Long skuId, Long spuId, String productCode, String productName, String skuCode, String skuName, BigDecimal salePrice, String currency, Long priceVersion, SkuSaleStatus saleStatus) {
 }

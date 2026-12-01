@@ -4,7 +4,9 @@ server:
 spring:
   application:
     name: trade-flow-server
-
+  jackson:
+    deserialization:
+      accept-float-as-int: false
   profiles:
     default: dev
 
